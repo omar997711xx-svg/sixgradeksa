@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الاختبارات الذكية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #0f172a; color: #f8fafc; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .hover-elevate { transition: all 0.2s ease; }
+        .hover-elevate:hover { transform: translateY(-3px); box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.3); }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
+</head>
+<body class="min-h-screen py-8 px-4 flex flex-col items-center justify-center">
+
+    <!-- Screen 1: Login -->
+    <div id="screen-login" class="glass w-full max-w-md p-8 rounded-2xl shadow-2xl text-center space-y-6">
+        <div class="w-16 h-16 bg-blue-600/20 text-blue-400 rounded-2xl flex items-center justify-center mx-auto text-3xl font-bold">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+        </div>
+        <div>
+            <h1 class="text-3xl font-extrabold text-white">مرحباً بك</h1>
+            <p class="text-slate-400 mt-1">الرجاء إدخال اسمك للبدء في الاختبارات</p>
+        </div>
+        <input type="text" id="studentName" placeholder="اكتب اسمك الثلاثي هنا..." class="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 text-center text-lg">
+        <button onclick="startApp()" class="w-full py-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-lg shadow-lg shadow-blue-600/30">
+            دخول المنصة
+        </button>
+    </div>
+
+    <!-- Screen 2: Subjects -> 3: Terms -> 4: Quiz (Hidden by default) -->
+    <div id="app-container" class="w-full max-w-4xl hidden space-y-8">
+        
+        <!-- Header HUD -->
+        <div class="glass p-4 rounded-2xl flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <button onclick="navigate('subjects')" id="backBtn" class="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white hidden transition">
+                    <svg class="w-6 h-6 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+                <div>
+                    <h2 id="userNameDisplay" class="font-bold text-lg text-white"></h2>
+                    <p id="subHeader" class="text-xs text-slate-400">اختر المادة</p>
+                </div>
+            </div>
+            <button onclick="resetApp()" class="px-4 py-2 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 text-sm font-medium transition">
+                تسجيل الخروج
+            </button>
+        </div>
+
+        <!-- Subjects Grid -->
+        <div id="view-subjects" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div onclick="selectSubject('المادة', 'إنجليزي')" class="glass p-6 rounded-2xl text-center cursor-pointer hover-elevate group">
+                <div class="text-4xl mb-4 group-hover:scale-110 transition">🇬🇧</div>
+                <h3 class="font-bold text-xl text-white">إنجليزي</h3>
+                <p class="text-xs text-slate-400 mt-1">تعبيرات، قواعد، وقراءة</p>
+            </div>
+            <div onclick="selectSubject('المادة', 'لغتي')" class="glass p-6 rounded-2xl text-center cursor-pointer hover-elevate group">
+                <div class="text-4xl mb-4 group-hover:scale-110 transition">📚</div>
+                <h3 class="font-bold text-xl text-white">لغتي</h3>
+                <p class="text-xs text-slate-400 mt-1">إملاء، قواعد، ونصوص</p>
+            </div>
+            <div onclick="selectSubject('المادة', 'علوم')" class="glass p-6 rounded-2xl text-center cursor-pointer hover-elevate group">
+                <div class="text-4xl mb-4 group-hover:scale-110 transition">🔬</div>
+                <h3 class="font-bold text-xl text-white">علوم</h3>
+                <p class="text-xs text-slate-400 mt-1">مفاهيم وتجارب</p>
+            </div>
+            <div onclick="selectSubject('المادة', 'رياضيات')" class="glass p-6 rounded-2xl text-center cursor-pointer hover-elevate group">
+                <div class="text-4xl mb-4 group-hover:scale-110 transition">📐</div>
+                <h3 class="font-bold text-xl text-white">رياضيات</h3>
+                <p class="text-xs text-slate-400 mt-1">حساب، هندسة، ومعادلات</p>
+            </div>
+        </div>
+
+        <!-- Terms Selection (Hidden initially) -->
+        <div id="view-terms" class="grid grid-cols-1 md:grid-cols-3 gap-6 hidden">
+            <div onclick="startQuiz('الفترة الأولى')" class="glass p-8 rounded-2xl text-center cursor-pointer hover-elevate border-t-4 border-blue-500">
+                <div class="text-3xl font-extrabold text-blue-400 mb-2">P1</div>
+                <h3 class="font-bold text-xl text-white">الفترة الأولى</h3>
+                <p class="text-xs text-slate-400 mt-2">أسئلة وأساسيات المنهج</p>
+            </div>
+            <div onclick="startQuiz('الفترة الثانية')" class="glass p-8 rounded-2xl text-center cursor-pointer hover-elevate border-t-4 border-indigo-500">
+                <div class="text-3xl font-extrabold text-indigo-400 mb-2">P2</div>
+                <h3 class="font-bold text-xl text-white">الفترة الثانية</h3>
+                <p class="text-xs text-slate-400 mt-2">مراجعات شاملة للمفاهيم</p>
+            </div>
+            <div onclick="startQuiz('النهائي')" class="glass p-8 rounded-2xl text-center cursor-pointer hover-elevate border-t-4 border-amber-500">
+                <div class="text-3xl font-extrabold text-amber-400 mb-2">FIN</div>
+                <h3 class="font-bold text-xl text-white">الاختبار النهائي</h3>
+                <p class="text-xs text-slate-400 mt-2">نموذج وزاري مركزي معتمد</p>
+            </div>
+        </div>
+
+        <!-- Quiz Interface (Hidden initially) -->
+        <div id="view-quiz" class="glass p-6 md:p-8 rounded-2xl hidden space-y-6">
+            <div class="flex justify-between items-center border-b border-slate-700/60 pb-4">
+                <span id="questionNum" class="text-sm font-semibold text-slate-400">السؤال 1 من 10</span>
+                <span id="quizBadge" class="px-3 py-1 bg-blue-500/10 text-blue-400 rounded-full text-xs font-bold"></span>
+            </div>
+            
+            <h3 id="questionText" class="text-lg md:text-xl font-bold text-white leading-relaxed"></h3>
+            
+            <div id="optionsContainer" class="space-y-3"></div>
+
+            <div class="flex justify-between items-center pt-4">
+                <div id="feedback" class="text-sm font-semibold"></div>
+                <button id="nextBtn" onclick="nextQuestion()" class="px-8 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold disabled:opacity-50 transition" disabled>
+                    التالي
+                </button>
+            </div>
+        </div>
+
+        <!-- Leaderboard (Appears with scores) -->
+        <div id="view-leaderboard" class="glass p-6 md:p-8 rounded-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="font-bold text-xl text-white flex items-center gap-2">
+                    <span class="text-amber-400">🏆</span> لوحة الشرف (المتصدرين)
+                </h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-center border-collapse">
+                    <thead>
+                        <tr class="text-slate-400 border-b border-slate-700/60 text-sm">
+                            <th class="py-3">الترتيب</th>
+                            <th class="py-3">الاسم</th>
+                            <th class="py-3">المادة</th>
+                            <th class="py-3">الفترة</th>
+                            <th class="py-3">النتيجة</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JS Logic -->
+    <script>
+        let currentUser = "";
+        let currentSubject = "";
+        let currentTerm = "";
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+
+        // Sample centralized questions bank for English Final Term expressions (and placeholders for others)
+        const questionBank = {
+            "إنجليزي": [
+                {
+                    question: "My favorite sport is football. I play it with my friends every ________.",
+                    options: ["Friday", "Monday", "Sunday"],
+                    answer: "Friday",
+                    explanation: "نذكر دائماً أيام الأسبوع حرف جر 'on' أو نستخدمها كظرف زمني بدون حرف جر، والسبت/الجمعة من أيام العطل المشهورة في تعابير المرحلة الابتدائية."
+                },
+                {
+                    question: "Choose the correctly punctuated sentence:",
+                    options: [
+                        "i wake up at six o clock.",
+                        "I wake up at six o'clock.",
+                        "I wake up at six O'clock."
+                    ],
+                    answer: "I wake up at six o'clock.",
+                    explanation: "يجب أن تبدأ الجملة بحرف كبير (Capital Letter) وتحتوي على الفاصلة العليا (Apostrophe) في التوقيت."
+                },
+                {
+                    question: "Healthy food is ________ for our bodies.",
+                    options: ["bad", "very important", "fast"],
+                    answer: "very important",
+                    explanation: "الجملة تعبر عن حقائق الطعام الصحي، وكلمة very important تعطي المعنى الإيجابي الصحيح."
+                }
+            ],
+            // Default fallback for other subjects
+            "لغتي": [{ question: "ما هي علامة رفع المبتدأ والخبر إذا كانا مفردين؟", options: ["الضمة", "الفتحة", "الكسرة"], answer: "الضمة", explanation: "المبتدأ والخبر مرفوعان دائماً وعلامة رفعهما الضمة في حال الإفراد." }],
+            "علوم": [{ question: "أي مما يلي يُعد من مصادر الطاقة المتجددة؟", options: ["الفحم", "الشمس", "النفط"], answer: "الشمس", explanation: "الشمس هي مصدر طبيعي لا ينفد وتعتبر طاقة متجددة ونظيفة." }],
+            "رياضيات": [{ question: "ما هو ناتج جمع 15 + 27؟", options: ["32", "42", "52"], answer: "42", explanation: "15 + 27 = 42." }]
+        };
+
+        // App Initialization / Registration
+        function startApp() {
+            const nameInput = document.getElementById('studentName');
+            if(!nameInput.value.trim()) {
+                alert("الرجاء إدخال الاسم أولاً");
+                return;
+            }
+            currentUser = nameInput.value.trim();
+            document.getElementById('userNameDisplay').textContent = "أهلاً بك، " + currentUser;
+            document.getElementById('screen-login').style.display = 'none';
+            document.getElementById('app-container').classList.remove('hidden');
+            navigate('subjects');
+            loadLeaderboard();
+        }
+
+        // Screen Navigation
+        function navigate(view) {
+            document.getElementById('view-subjects').style.display = 'none';
+            document.getElementById('view-terms').style.display = 'none';
+            document.getElementById('view-quiz').style.display = 'none';
+            document.getElementById('backBtn').classList.add('hidden');
+
+            if(view === 'subjects') {
+                document.getElementById('view-subjects').style.display = 'grid';
+                document.getElementById('subHeader').textContent = "اختر المادة";
+            } else if(view === 'terms') {
+                document.getElementById('view-terms').style.display = 'grid';
+                document.getElementById('backBtn').classList.remove('hidden');
+                document.getElementById('subHeader').textContent = currentSubject + " - اختر الفترة";
+            }
+        }
+
+        function selectSubject(type, subject) {
+            currentSubject = subject;
+            navigate('terms');
+            document.getElementById('subHeader').textContent = currentSubject + " - اختر الفترة";
+        }
+
+        function startQuiz(term) {
+            currentTerm = term;
+            document.getElementById('subHeader').textContent = currentSubject + " (" + currentTerm + ")";
+            document.getElementById('view-terms').style.display = 'none';
+            document.getElementById('view-quiz').classList.remove('hidden');
+            
+            // Get questions for this subject, or duplicate/cycle if English to make a mini-quiz
+            currentQuestions = questionBank[currentSubject] || questionBank["إنجليزي"];
+            if (currentSubject === "إنجليزي") {
+                // Duplicate and shuffle slightly to make a 6-question quiz
+                currentQuestions = [...questionBank["إنجليزي"], ...questionBank["إنجليزي"].slice(0, 1)];
+            }
+            
+            currentIndex = 0;
+            score = 0;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('feedback').className = 'text-sm font-semibold';
+
+            const q = currentQuestions[currentIndex];
+            document.getElementById('questionNum').textContent = `السؤال ${currentIndex + 1} من ${currentQuestions.length}`;
+            document.getElementById('quizBadge').textContent = currentSubject + " | " + currentTerm;
+            document.getElementById('questionText').textContent = q.question;
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'w-full text-right p-4 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition font-medium text-slate-200';
+                btn.textContent = opt;
+                btn.onclick = () => selectOption(btn, opt);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(btnElement, selectedOption) {
+            const allBtns = document.querySelectorAll('#optionsContainer button');
+            allBtns.forEach(b => {
+                b.className = 'w-full text-right p-4 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 transition font-medium text-slate-200';
+                b.onclick = () => selectOption(b, b.textContent); // reattach
+            });
+
+            btnElement.className = 'w-full text-right p-4 rounded-xl bg-blue-600/20 border-2 border-blue-500 font-bold text-white';
+            const q = currentQuestions[currentIndex];
+
+            if(selectedOption === q.answer) {
+                document.getElementById('feedback').textContent = "✓ صحيح! " + q.explanation;
+                document.getElementById('feedback').className = 'text-sm font-semibold text-emerald-400';
+                score++;
+            } else {
+                document.getElementById('feedback').textContent = "✗ خطأ. " + q.explanation;
+                document.getElementById('feedback').className = 'text-sm font-semibold text-rose-400';
+            }
+
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if(currentIndex < currentQuestions.length) {
+                showQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            document.getElementById('view-quiz').style.display = 'none';
+            saveScore();
+            alert(`انتهى الاختبار! نتيجتك: ${score} من ${currentQuestions.length}`);
+            location.reload(); // Refresh to restart or reset view cleanly
+        }
+
+        function saveScore() {
+            let leaderboard = JSON.parse(localStorage.getItem('quiz_leaderboard') || '[]');
+            leaderboard.push({
+                name: currentUser,
+                subject: currentSubject,
+                term: currentTerm,
+                score: `${score}/${currentQuestions.length}`,
+                timestamp: Date.now()
+            });
+            // Sort by score descending
+            leaderboard.sort((a,b) => parseInt(b.score) - parseInt(a.score));
+            localStorage.setItem('quiz_leaderboard', JSON.stringify(leaderboard));
+            loadLeaderboard();
+        }
+
+        function loadLeaderboard() {
+            const leaderboard = JSON.parse(localStorage.getItem('quiz_leaderboard') || '[]');
+            const tbody = document.getElementById('leaderboardBody');
+            tbody.innerHTML = '';
+
+            leaderboard.slice(0, 10).forEach((entry, index) => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-slate-700/40 text-slate-300";
+                tr.innerHTML = `
+                    <td class="py-3 font-bold">${index + 1}</td>
+                    <td class="py-3">${entry.name}</td>
+                    <td class="py-3">${entry.subject}</td>
+                    <td class="py-3">${entry.term}</td>
+                    <td class="py-3 font-extrabold text-blue-400">${entry.score}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function resetApp() {
+            currentUser = "";
+            document.getElementById('app-container').classList.add('hidden');
+            document.getElementById('screen-login').style.display = 'block';
+            document.getElementById('studentName').value = '';
+        }
+    </script>
+</body>
+</html>
